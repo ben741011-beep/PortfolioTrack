@@ -7,6 +7,7 @@ import {
 } from "mongodb";
 
 import clientPromise from "@/lib/mongodb";
+import { parseTradeDate } from "@/models/TradeDate";
 
 export const US_STOCK_POSITION_COLLECTION = "usStockPositions";
 export const usStockPositionIndexes: IndexDescription[] = [
@@ -49,6 +50,7 @@ export interface UsStockTradeInput {
   side: UsStockTradeSide;
   shares: number;
   price: number;
+  occurredAt: Date;
 }
 
 export const US_STOCK_TRANSACTION_FEE_RATE = 0.002;
@@ -203,7 +205,13 @@ export function parseUpdateUsStockPositionInput(
 }
 
 export function parseUsStockTradeInput(value: unknown): UsStockTradeInput {
-  const input = parseObject(value, ["stockCode", "side", "shares", "price"]);
+  const input = parseObject(value, [
+    "stockCode",
+    "side",
+    "shares",
+    "price",
+    "tradeDate",
+  ]);
 
   if (input.side !== "buy" && input.side !== "sell") {
     throw new TypeError("交易方向必須是 buy 或 sell");
@@ -222,6 +230,7 @@ export function parseUsStockTradeInput(value: unknown): UsStockTradeInput {
     side: input.side,
     shares,
     price,
+    occurredAt: parseTradeDate(input.tradeDate),
   };
 }
 

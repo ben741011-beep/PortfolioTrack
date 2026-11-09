@@ -11,6 +11,7 @@ import {
   normalizeStockCode,
   type StockAssetType,
 } from "@/lib/taiwan-stock";
+import { parseTradeDate } from "@/models/TradeDate";
 
 export const STOCK_POSITION_COLLECTION = "stockPositions";
 export const stockPositionIndexes: IndexDescription[] = [
@@ -52,6 +53,7 @@ export interface StockTradeInput {
   side: StockTradeSide;
   shares: number;
   price: number;
+  occurredAt: Date;
 }
 
 export const STOCK_TRANSACTION_FEE_RATE = 0.001425;
@@ -201,7 +203,13 @@ export function parseUpdateStockPositionInput(
 }
 
 export function parseStockTradeInput(value: unknown): StockTradeInput {
-  const input = parseObject(value, ["stockCode", "side", "shares", "price"]);
+  const input = parseObject(value, [
+    "stockCode",
+    "side",
+    "shares",
+    "price",
+    "tradeDate",
+  ]);
   const shares = parseNumber(input.shares, "股票股數");
 
   if (!Number.isSafeInteger(shares)) {
@@ -224,6 +232,7 @@ export function parseStockTradeInput(value: unknown): StockTradeInput {
     side: input.side,
     shares,
     price,
+    occurredAt: parseTradeDate(input.tradeDate),
   };
 }
 

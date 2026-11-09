@@ -41,6 +41,7 @@ type StockTransactionResponse = {
     cashAmount: number;
     costBasisReduction: number;
     realizedProfitLoss: number;
+    occurredAt: string;
   };
 };
 
@@ -61,6 +62,16 @@ const usdCurrencyFormatter = new Intl.NumberFormat("en-US", {
 const shareFormatter = new Intl.NumberFormat("zh-TW", {
   maximumFractionDigits: 6,
 });
+
+const tradeDateFormatter = new Intl.DateTimeFormat("zh-TW", {
+  timeZone: "Asia/Taipei",
+  dateStyle: "medium",
+});
+
+function todayInTaipei() {
+  const taipeiOffsetMs = 8 * 60 * 60 * 1000;
+  return new Date(Date.now() + taipeiOffsetMs).toISOString().slice(0, 10);
+}
 
 function formatTradeCurrency(value: number, market: "taiwan" | "us") {
   return market === "taiwan"
@@ -104,6 +115,7 @@ export function StockOperations() {
   const [isTradeLookingUp, setIsTradeLookingUp] = useState(false);
   const [tradeShares, setTradeShares] = useState("");
   const [tradePrice, setTradePrice] = useState("");
+  const [tradeDate, setTradeDate] = useState(todayInTaipei);
   const [isTrading, setIsTrading] = useState(false);
   const [tradeMessage, setTradeMessage] = useState<Message | null>(null);
   const [lastTransaction, setLastTransaction] =
@@ -265,6 +277,7 @@ export function StockOperations() {
           side: tradeSide,
           shares: tradeShares,
           price: tradePrice,
+          tradeDate,
         }),
         },
       );
@@ -307,7 +320,7 @@ export function StockOperations() {
             股票交易管理
           </h1>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-            建立初始庫存、記錄後續買賣，並查詢每筆交易的記錄時間與成交價格。
+            建立初始庫存、記錄後續買賣，並查詢每筆交易的交易日期與成交價格。
           </p>
         </header>
 
@@ -647,6 +660,25 @@ export function StockOperations() {
                 </div>
               </div>
 
+              <div>
+                <label
+                  htmlFor="tradeDate"
+                  className="mb-2 block text-sm font-semibold"
+                >
+                  交易日期（台灣時間）
+                </label>
+                <input
+                  id="tradeDate"
+                  name="tradeDate"
+                  type="date"
+                  value={tradeDate}
+                  max={todayInTaipei()}
+                  onChange={(event) => setTradeDate(event.target.value)}
+                  required
+                  className={inputClassName}
+                />
+              </div>
+
               <div className="border-t border-slate-100 pt-5">
                 <MessageText message={tradeMessage} />
                 <button
@@ -671,6 +703,14 @@ export function StockOperations() {
               <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
                 <h3 className="text-sm font-bold text-emerald-900">交易結果</h3>
                 <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                  <div>
+                    <dt className="text-xs text-emerald-800/70">交易日期</dt>
+                    <dd className="mt-1 font-bold tabular-nums text-emerald-950">
+                      {tradeDateFormatter.format(
+                        new Date(lastTransaction.transaction.occurredAt),
+                      )}
+                    </dd>
+                  </div>
                   <div>
                     <dt className="text-xs text-emerald-800/70">成交金額</dt>
                     <dd className="mt-1 font-bold tabular-nums text-emerald-950">
