@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import { readApiError } from "@/app/components/stock-ui";
+import { useTaipeiToday } from "@/app/components/useTaipeiToday";
 
 type Market = "taiwan" | "us";
 type Transaction = {
@@ -109,6 +110,7 @@ export function StockTransactionHistory() {
 }
 
 function HistoryMarketRecords({ market }: { market: Market }) {
+  const taipeiToday = useTaipeiToday();
   const [items, setItems] = useState<Transaction[] | null>(null);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -368,7 +370,7 @@ function HistoryMarketRecords({ market }: { market: Market }) {
                       <input
                         type="date"
                         value={editTradeDate}
-                        max={taipeiDateKey(new Date().toISOString())}
+                        max={taipeiToday || undefined}
                         onChange={(event) => setEditTradeDate(event.target.value)}
                         required
                         className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"

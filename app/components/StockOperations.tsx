@@ -12,6 +12,7 @@ import {
 } from "@/app/components/stock-ui";
 import { UsStockInitialPositionForm } from "@/app/components/UsStockInitialPositionForm";
 import { StockTransactionHistory } from "@/app/components/StockTransactionHistory";
+import { useTaipeiToday } from "@/app/components/useTaipeiToday";
 
 type Message = {
   text: string;
@@ -68,11 +69,6 @@ const tradeDateFormatter = new Intl.DateTimeFormat("zh-TW", {
   dateStyle: "medium",
 });
 
-function todayInTaipei() {
-  const taipeiOffsetMs = 8 * 60 * 60 * 1000;
-  return new Date(Date.now() + taipeiOffsetMs).toISOString().slice(0, 10);
-}
-
 function formatTradeCurrency(value: number, market: "taiwan" | "us") {
   return market === "taiwan"
     ? currencyFormatter.format(value)
@@ -93,6 +89,7 @@ function MessageText({ message }: { message: Message | null }) {
 }
 
 export function StockOperations() {
+  const taipeiToday = useTaipeiToday();
   const [operationMode, setOperationMode] = useState<"trade" | "initial" | "history">(
     "trade",
   );
@@ -115,7 +112,7 @@ export function StockOperations() {
   const [isTradeLookingUp, setIsTradeLookingUp] = useState(false);
   const [tradeShares, setTradeShares] = useState("");
   const [tradePrice, setTradePrice] = useState("");
-  const [tradeDate, setTradeDate] = useState(todayInTaipei);
+  const [tradeDate, setTradeDate] = useState("");
   const [isTrading, setIsTrading] = useState(false);
   const [tradeMessage, setTradeMessage] = useState<Message | null>(null);
   const [lastTransaction, setLastTransaction] =
@@ -277,7 +274,7 @@ export function StockOperations() {
           side: tradeSide,
           shares: tradeShares,
           price: tradePrice,
-          tradeDate,
+          tradeDate: tradeDate || taipeiToday,
         }),
         },
       );
@@ -671,8 +668,8 @@ export function StockOperations() {
                   id="tradeDate"
                   name="tradeDate"
                   type="date"
-                  value={tradeDate}
-                  max={todayInTaipei()}
+                  value={tradeDate || taipeiToday}
+                  max={taipeiToday || undefined}
                   onChange={(event) => setTradeDate(event.target.value)}
                   required
                   className={inputClassName}
