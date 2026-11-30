@@ -131,3 +131,31 @@
 - 不含個人資料、帳號資料或憑證；官方時程為全站共用。
 - 若未來要保留完整來源證據或同步批次紀錄，應另建不同生命週期的 collection，不把 HTML 塞進事件文件。
 - 未來新增其他指標時，先擴充 enum、parser、validator 與索引評估，再執行 `collMod`；不直接寫入 validator 以外欄位。
+
+## 年度成果快照提案
+
+`PortfolioTrack.portfolioPerformanceSnapshots` 保存衍生估值。交易、股息與庫存維持既有權威來源。快照以帳號及家庭成員隔離，含私人資產資料。資料保留至使用者另行要求清理。
+
+| 欄位 | BSON 型別及用途 |
+| --- | --- |
+| `_id` | ObjectId，由 MongoDB 或應用程式產生 |
+| `userId`、`familyMemberId` | string、ObjectId，報表所有權 |
+| `market`、`currency` | string，tw/TWD 或 us/USD |
+| `snapshotDate` | YYYY-MM-DD 字串，台北報表日 |
+| `sourceHash` | SHA-256 十六進位字串，交易與庫存版本 |
+| `holdings` | 陣列，記錄 stockCode、shares、principal、marketValue、unrealizedProfitLoss、quoteDate |
+| `totalPrincipal`、`totalMarketValue` | 數值，後者允許 null |
+| `complete` | bool，歷史可核對且取得所需行情 |
+| `missingSymbols`、`ledgerIssues` | 字串陣列，完整時為空陣列 |
+| `createdAt`、`updatedAt` | BSON date，初次建立及上次修改時間 |
+
+所有應用程式欄位均必填，禁止額外欄位。金額沿用現有數值 BSON 規則。空庫存持股陣列為空且市值為零。個股缺行情時，其市值、未實現損益及報價日為 null。存有缺行情或庫存異常時，彙總市值為 null。Validator 採 `strict/error`。
+
+`owner_market_date` 是唯一索引，依序涵蓋 `userId, familyMemberId, market, snapshotDate`。`owner_date` 依序涵蓋 `userId, familyMemberId, snapshotDate`，支援查詢同一成員的兩個市場。單市場單日期一份文件，包含持股明細。文件大小隨單一成員單市場的持股筆數線性增加。
+
+範例為虛構資料，共用 `userId: "test-user"`、`familyMemberId: ObjectId("000000000000000000000001")`、`sourceHash: "0000000000000000000000000000000000000000000000000000000000000000"`、`snapshotDate: "2026-10-31"` 及兩個 BSON 日期欄位。
+
+- 台股完整快照的 `holdings` 有一筆 `{stockCode: "2330", shares: 10, principal: 10000, marketValue: 11000, unrealizedProfitLoss: 1000, quoteDate: "2026-10-30"}`，`totalPrincipal: 10000`、`totalMarketValue: 11000`、`complete: true`，兩個異常陣列為空。
+- 美股缺行情快照的 `holdings` 有一筆 `{stockCode: "AAPL", shares: 2, principal: 400, marketValue: null, unrealizedProfitLoss: null, quoteDate: null}`，`totalPrincipal: 400`、`totalMarketValue: null`、`complete: false`、`missingSymbols: ["AAPL"]`、`ledgerIssues: []`。
+
+設定指令的預設模式僅讀取資料庫，列出目標與完整定義。`npx tsx --env-file=.env.local scripts/performance-snapshots-setup.ts`。經核准後加上 `--apply` 建立空 collection；首次以指定家庭成員與年度預覽後另行核准回填。依特定日期與市場產生快照，將預覽雜湊及既有狀態納入寫入核對。同內容重跑會略過。既有 collection 不作遷移。若建立過程部分完成，停止並先進行唯讀核對。

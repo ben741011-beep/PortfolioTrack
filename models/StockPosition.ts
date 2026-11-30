@@ -286,6 +286,10 @@ export function serializeStockPosition(document: WithId<StockPositionDocument>) 
   };
 }
 
+export async function listPerformanceTwPositions(userId: string, familyMemberId: ObjectId) {
+  return (await getStockPositionCollection()).find({ userId, familyMemberId }).toArray();
+}
+
 export async function getStockPositionCollection(): Promise<
   Collection<StockPositionDocument>
 > {

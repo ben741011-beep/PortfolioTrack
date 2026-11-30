@@ -12,10 +12,11 @@ const navigationItems = [
   { href: "/inventory", label: "庫存管理", compactLabel: "庫存" },
   { href: "/transactions", label: "交易管理", compactLabel: "交易" },
   { href: "/dividends", label: "股息紀錄", compactLabel: "股息" },
+  { href: "/performance", label: "年度成果", compactLabel: "成果" },
   { href: "/family", label: "家庭成員", compactLabel: "家庭" },
 ] as const;
 
-export function SiteHeader() {
+export function SiteHeader({ autoLogin = false }: { autoLogin?: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
@@ -45,7 +46,7 @@ export function SiteHeader() {
           </Link>
 
           <div className="flex shrink-0 items-center gap-2">
-            {!isPending && session ? (
+            {autoLogin ? <FamilyMemberSwitcher /> : !isPending && session ? (
               <>
                 <FamilyMemberSwitcher />
                 <button
@@ -74,7 +75,7 @@ export function SiteHeader() {
                 (item) =>
                   item.href === "/" ||
                   item.href === "/us-economic-calendar" ||
-                  Boolean(session),
+                  autoLogin || Boolean(session),
               )
               .map((item) => {
                 const isActive = pathname === item.href;

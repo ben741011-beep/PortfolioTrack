@@ -211,6 +211,10 @@ export const stockTransactionJsonSchema = {
   },
 } as const;
 
+export async function listPerformanceTwTrades(userId: string, familyMemberId: ObjectId) {
+  return (await getStockTransactionCollection()).find({ userId, familyMemberId }).toArray();
+}
+
 export async function getStockTransactionCollection(): Promise<
   Collection<StockTransactionDocument>
 > {

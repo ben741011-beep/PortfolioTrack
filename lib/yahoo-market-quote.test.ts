@@ -1,7 +1,28 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { parseYahooMarketQuote } from "./yahoo-market-quote";
+import { fetchYahooDailyCloses, parseYahooMarketQuote } from "./yahoo-market-quote";
+
+test("historical closes reverse split adjustment and omit an open session", async (t) => {
+  const timestamp = (date: string) => Date.parse(date) / 1_000;
+  const split = timestamp("2026-09-18T01:00:00Z");
+  t.mock.method(Date, "now", () => Date.parse("2026-09-18T04:00:00Z"));
+  t.mock.method(globalThis, "fetch", async () => Response.json({
+    chart: { result: [{
+      meta: {
+        symbol: "2330.TW", currency: "TWD", exchangeTimezoneName: "Asia/Taipei",
+        currentTradingPeriod: { regular: { end: timestamp("2026-09-18T05:30:00Z") } },
+      },
+      timestamp: [timestamp("2026-09-17T01:00:00Z"), split],
+      indicators: { quote: [{ close: [50, 55] }] },
+      events: { splits: { [split]: { date: split, numerator: 2, denominator: 1 } } },
+    }] },
+  }));
+  assert.deepEqual(await fetchYahooDailyCloses("2330.TW", twMarket, "2026-09-16"), {
+    quotes: [{ quoteDate: "2026-09-17", price: 100 }],
+    splitDates: ["2026-09-18"],
+  });
+});
 
 const usTime = Date.parse("2026-09-17T18:30:00Z") / 1_000;
 const twTime = Date.parse("2026-09-18T04:30:00Z") / 1_000;

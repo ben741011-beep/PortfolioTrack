@@ -110,3 +110,49 @@ export async function fetchYahooMarketQuote(
     quote: parseYahooMarketQuote(await response.json(), symbol, market),
   };
 }
+
+export async function fetchYahooDailyCloses(symbol: string, market: Market, from: string) {
+  const url = new URL(`${YAHOO_FINANCE_CHART_URL}/${encodeURIComponent(symbol)}`);
+  url.searchParams.set("period1", String(Date.parse(from) / 1000));
+  url.searchParams.set("period2", String(Math.floor(Date.now() / 1000)));
+  url.searchParams.set("interval", "1d");
+  url.searchParams.set("events", "splits");
+  const response = await fetch(url, {
+    cache: "no-store",
+    headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 PortfolioTrack/1.0" },
+    signal: AbortSignal.timeout(8_000),
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`歷史行情暫時無法取得（HTTP ${response.status}）`);
+  const body = await response.json();
+  const result = body.chart?.result?.[0];
+  if (result?.meta?.symbol !== symbol || result.meta.currency !== market.currency ||
+      result.meta.exchangeTimezoneName !== market.timeZone ||
+      !Array.isArray(result.timestamp) || !Array.isArray(result.indicators?.quote?.[0]?.close)) {
+    throw new Error("歷史行情格式不符");
+  }
+  const dates: number[] = result.timestamp;
+  const closes: (number | null)[] = result.indicators.quote[0].close;
+  const splits = Object.values(result.events?.splits ?? {}) as
+    { date: number; numerator: number; denominator: number }[];
+  if (splits.some(({ date, numerator, denominator }) =>
+    !Number.isFinite(date) || !Number.isFinite(numerator) || !Number.isFinite(denominator) ||
+    numerator <= 0 || denominator <= 0)) throw new Error("歷史分割資料格式不符");
+  const now = Date.now() / 1000;
+  const today = formatQuoteDate(now, market.timeZone);
+  const sessionEnd = result.meta.currentTradingPeriod?.regular?.end;
+  const todayClosed = typeof sessionEnd === "number" && Number.isFinite(sessionEnd) &&
+    sessionEnd > 0 && formatQuoteDate(sessionEnd, market.timeZone) === today && now >= sessionEnd + 300;
+  const quotes = dates.flatMap((timestamp, index) => {
+    if (!Number.isFinite(timestamp)) return [];
+    const quoteDate = formatQuoteDate(timestamp, market.timeZone);
+    const close = closes[index];
+    if (quoteDate > today || (quoteDate === today && !todayClosed) ||
+        typeof close !== "number" || !Number.isFinite(close) || close <= 0) return [];
+    const factor = splits.reduce((value, split) =>
+      formatQuoteDate(split.date, market.timeZone) > quoteDate
+        ? value * split.numerator / split.denominator : value, 1);
+    return [{ quoteDate, price: close * factor }];
+  }).sort((a, b) => a.quoteDate.localeCompare(b.quoteDate));
+  return { quotes, splitDates: splits.map(({ date }) => formatQuoteDate(date, market.timeZone)) };
+}

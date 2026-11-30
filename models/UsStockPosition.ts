@@ -298,6 +298,10 @@ export function summarizeUsStockPositions(
   };
 }
 
+export async function listPerformanceUsPositions(userId: string, familyMemberId: ObjectId) {
+  return (await getUsStockPositionCollection()).find({ userId, familyMemberId }).toArray();
+}
+
 export async function getUsStockPositionCollection(): Promise<
   Collection<UsStockPositionDocument>
 > {

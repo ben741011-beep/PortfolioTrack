@@ -272,6 +272,10 @@ export function calculateDividendAmounts(input: {
   return { grossAmount, withholdingTaxRate, withholdingTax, netAmount };
 }
 
+export async function listPerformanceDividends(userId: string, familyMemberId: ObjectId) {
+  return (await getDividendRecordCollection()).find({ userId, familyMemberId }).toArray();
+}
+
 export async function getDividendRecordCollection(): Promise<
   Collection<DividendRecordDocument>
 > {
