@@ -39,7 +39,7 @@ npm run dev
 
 開啟 [http://localhost:3000](http://localhost:3000)。首頁市場統計公開；庫存、買賣與股息頁面需要登入。
 
-若要啟用預設帳號自動登入，將既有帳號的 `PORTFOLIO_AUTO_LOGIN_EMAIL` 和 `PORTFOLIO_AUTO_LOGIN_PASSWORD` 設在伺服器端。本機開發可使用 Git 忽略的 `.env.development.local`。啟用後，能開啟此環境的人會共用同一帳號及其所有操作權限，因此請只在受信任的環境設定這兩個值。
+若要啟用預設帳號自動登入，請先確認既有帳號 `js@gmail.com` 可正常登入，再將該帳號的 `PORTFOLIO_AUTO_LOGIN_PASSWORD` 設在伺服器端。本機開發可使用 Git 忽略的 `.env.development.local`。啟用後，登入與註冊入口會隱藏，能開啟此環境的人會共用此帳號及其所有操作權限，因此請只在受信任的環境設定密碼。
 
 ## 品質檢查
 
