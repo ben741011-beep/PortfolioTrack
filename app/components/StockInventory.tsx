@@ -83,10 +83,10 @@ export function StockInventory({
   return (
     <main
       id="top"
-      className="flex-1 bg-slate-100 px-4 py-8 text-slate-950 sm:px-6 sm:py-12 lg:px-8"
+      className="w-full min-w-0 flex-1 bg-slate-100 px-4 py-8 text-slate-950 sm:px-6 sm:py-12 lg:px-8"
     >
       <div className="mx-auto max-w-7xl">
-        <header className="mb-8 flex flex-col gap-6 border-b border-slate-300 pb-8 lg:flex-row lg:items-end lg:justify-between">
+        <header className="mb-8 grid gap-6 border-b border-slate-300 pb-8 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:items-end">
           <div>
             <p className="mb-3 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold tracking-[0.16em] text-emerald-800">
               投資組合總覽
@@ -99,7 +99,7 @@ export function StockInventory({
             </p>
           </div>
 
-          <div className="grid w-full grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:max-w-3xl lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 wrap-anywhere min-[420px]:grid-cols-2 lg:grid-cols-4">
             <div className="min-w-0 rounded-xl border border-slate-300 bg-white px-4 py-4 shadow-sm">
               <p className="text-xs text-slate-500">庫存筆數</p>
               <p className="mt-1 text-lg font-bold tabular-nums">

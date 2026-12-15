@@ -141,10 +141,10 @@ export function UsStockInventory({
   return (
     <main
       id="top"
-      className="flex-1 bg-slate-100 px-4 py-8 text-slate-950 sm:px-6 sm:py-12 lg:px-8"
+      className="w-full min-w-0 flex-1 bg-slate-100 px-4 py-8 text-slate-950 sm:px-6 sm:py-12 lg:px-8"
     >
       <div className="mx-auto max-w-7xl">
-        <header className="mb-8 flex flex-col gap-6 border-b border-slate-300 pb-8 lg:flex-row lg:items-end lg:justify-between">
+        <header className="mb-8 grid gap-6 border-b border-slate-300 pb-8 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:items-end">
           <div>
             <p className="mb-3 inline-flex rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-bold tracking-[0.16em] text-sky-800">
               US PORTFOLIO
@@ -162,7 +162,7 @@ export function UsStockInventory({
             ) : null}
           </div>
 
-          <div className="grid w-full grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:max-w-3xl lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 wrap-anywhere min-[420px]:grid-cols-2 lg:grid-cols-4">
             <SummaryCard label="庫存筆數" value={numberFormatter.format(summary.count)} />
             <SummaryCard label="總投資金額（TWD）" value={formatTwd(summary.totalPrincipal)} />
             <SummaryCard

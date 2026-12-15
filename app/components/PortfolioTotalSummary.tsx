@@ -105,9 +105,9 @@ export function PortfolioTotalSummary({
     : [];
 
   return (
-    <section className="bg-slate-950 px-4 py-7 text-white sm:px-6 lg:px-8">
+    <section className="w-full min-w-0 bg-slate-950 px-4 py-7 text-white sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:items-end">
           <div>
             <p className="text-xs font-bold tracking-[0.16em] text-emerald-300">
               台股＋美股
@@ -121,7 +121,7 @@ export function PortfolioTotalSummary({
           </div>
 
           {isLoading ? (
-            <div className="grid w-full grid-cols-2 gap-3 lg:max-w-3xl lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
               {["count", "principal", "market-value", "profit-loss"].map(
                 (key) => (
                   <div
@@ -132,7 +132,7 @@ export function PortfolioTotalSummary({
               )}
             </div>
           ) : error ? (
-            <div className="w-full rounded-xl border border-rose-400/40 bg-rose-400/10 p-4 text-sm text-rose-100 lg:max-w-3xl">
+            <div className="wrap-anywhere rounded-xl border border-rose-400/40 bg-rose-400/10 p-4 text-sm text-rose-100">
               <p>{error}</p>
               <button
                 type="button"
@@ -143,7 +143,7 @@ export function PortfolioTotalSummary({
               </button>
             </div>
           ) : data ? (
-            <div className="grid w-full grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:max-w-3xl lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
               {summaryCards.map((card) => (
                 <div
                   key={card.label}
