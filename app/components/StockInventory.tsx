@@ -139,6 +139,7 @@ export function StockInventory({
               <h2 className="text-lg font-bold">目前庫存</h2>
               <div className="mt-3 space-y-1 text-xs leading-5 text-slate-500">
                 <p>頁面載入只讀取資料庫；按下更新按鈕才會抓取並寫入最新報價。</p>
+                <p>平均成本 ＝ 投資金額 ÷ 股數</p>
                 <p>持股市值 ＝ 股數 × 最新報價 − 估算賣出手續費 − 交易稅</p>
                 <p>未實現損益 ＝ 持股市值 − 投資金額</p>
                 <p>損益率 ＝ 未實現損益 ÷ 投資金額</p>
@@ -214,6 +215,14 @@ export function StockInventory({
                       </div>
                       <div>
                         <dt className="text-xs font-medium text-slate-500">
+                          平均成本
+                        </dt>
+                        <dd className="mt-1 font-semibold tabular-nums text-slate-900">
+                          {item.shares > 0 ? `$${priceFormatter.format(item.principal / item.shares)}` : "—"}
+                        </dd>
+                      </div>
+                      <div className="text-right">
+                        <dt className="text-xs font-medium text-slate-500">
                           最新報價
                         </dt>
                         <dd className="mt-1 font-semibold tabular-nums text-slate-900">
@@ -229,7 +238,7 @@ export function StockInventory({
                           )}
                         </dd>
                       </div>
-                      <div className="text-right">
+                      <div className="col-span-2">
                         <dt className="text-xs font-medium text-slate-500">
                           持股市值
                         </dt>
@@ -285,13 +294,14 @@ export function StockInventory({
               </div>
 
               <div className="hidden overflow-x-auto lg:block">
-                <table className="w-full min-w-[1020px] text-left text-sm">
+                <table className="w-full min-w-[1120px] text-left text-sm">
                   <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                     <tr>
                       <th className="px-7 py-4 font-semibold">股票</th>
                       <th className="px-5 py-4 font-semibold">種類</th>
                       <th className="px-5 py-4 text-right font-semibold">股數</th>
                       <th className="px-5 py-4 text-right font-semibold">投資金額</th>
+                      <th className="whitespace-nowrap px-4 py-4 text-right font-semibold">平均成本</th>
                       <th className="px-4 py-4 text-right font-semibold">
                         最新報價
                       </th>
@@ -317,6 +327,9 @@ export function StockInventory({
                         </td>
                         <td className="px-5 py-5 text-right font-medium tabular-nums">
                           {currencyFormatter.format(item.principal)}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-5 text-right font-medium tabular-nums">
+                          {item.shares > 0 ? `$${priceFormatter.format(item.principal / item.shares)}` : "—"}
                         </td>
                         <td className="px-4 py-5 text-right font-medium tabular-nums">
                           {item.valuation ? (
